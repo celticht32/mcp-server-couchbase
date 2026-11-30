@@ -9,6 +9,7 @@ Tests for:
 - get_queries_using_primary_index
 - get_queries_not_using_covering_index
 - get_queries_not_selective
+- get_query_stats_by_user
 
 These tools query the system:completed_requests catalog to analyze query performance.
 Note: Results depend on cluster activity - tests skip gracefully when no data is available.
@@ -21,6 +22,8 @@ from conftest import (
     create_mcp_session,
     ensure_list,
     extract_payload,
+    get_test_scope,
+    require_test_bucket,
 )
 
 
@@ -286,6 +289,63 @@ async def test_get_queries_not_selective_with_limit() -> None:
         skip_reason = _check_empty_message(payload, "No non-selective queries")
         if not skip_reason:
             assert len(payload) <= 2
+
+    if skip_reason:
+        pytest.skip(skip_reason)
+
+
+@pytest.mark.asyncio
+async def test_get_query_stats_by_user() -> None:
+    """Verify get_query_stats_by_user groups completed requests by user."""
+    skip_reason = None
+    bucket = require_test_bucket()
+    scope = get_test_scope()
+
+    async with create_mcp_session() as session:
+        # Make sure at least one completed request carries this session's user.
+        await session.call_tool(
+            "run_sql_plus_plus_query",
+            arguments={
+                "bucket_name": bucket,
+                "scope_name": scope,
+                "query": "SELECT 1 AS one",
+            },
+        )
+        response = await session.call_tool("get_query_stats_by_user", arguments={})
+        payload = ensure_list(extract_payload(response))
+
+        assert isinstance(payload, list), f"Expected list, got {type(payload)}"
+
+        skip_reason = _check_empty_message(payload, "No completed queries")
+        if not skip_reason:
+            first_item = payload[0]
+            assert "users" in first_item
+            assert first_item["queries"] >= 1
+            for key in ("avgServiceTime", "maxServiceTime", "totalServiceTime"):
+                assert key in first_item
+            counts = [item["queries"] for item in payload]
+            assert counts == sorted(counts, reverse=True)
+
+    if skip_reason:
+        pytest.skip(skip_reason)
+
+
+@pytest.mark.asyncio
+async def test_get_query_stats_by_user_with_limit() -> None:
+    """Verify get_query_stats_by_user respects the limit parameter."""
+    skip_reason = None
+
+    async with create_mcp_session() as session:
+        response = await session.call_tool(
+            "get_query_stats_by_user", arguments={"limit": 1}
+        )
+        payload = ensure_list(extract_payload(response))
+
+        assert isinstance(payload, list), f"Expected list, got {type(payload)}"
+
+        skip_reason = _check_empty_message(payload, "No completed queries")
+        if not skip_reason:
+            assert len(payload) <= 1
 
     if skip_reason:
         pytest.skip(skip_reason)

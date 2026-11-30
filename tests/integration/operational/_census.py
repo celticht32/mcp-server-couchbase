@@ -66,6 +66,7 @@ EXPECTED_TOOLS = {
     # Performance analysis tools
     "get_longest_running_queries",
     "get_most_frequent_queries",
+    "get_query_stats_by_user",
     "get_queries_with_largest_response_sizes",
     "get_queries_with_large_result_count",
     "get_queries_using_primary_index",
@@ -145,6 +146,7 @@ TOOLS_BY_CATEGORY = {
         "get_queries_using_primary_index",
         "get_queries_not_using_covering_index",
         "get_queries_not_selective",
+        "get_query_stats_by_user",
     },
     "reference": {
         "discover_tool_input_values",

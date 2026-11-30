@@ -209,7 +209,7 @@ Write tools are only loaded when `CB_MCP_READ_ONLY_MODE=false`. Some admin tools
 - **Query and indexing:** `run_sql_plus_plus_query`, `explain_sql_plus_plus_query`, `get_index_advisor_recommendations`, `list_indexes`, `get_index_stats`, `create_query_index`, `create_index` (deprecated), `build_index`, `drop_index`
 - **Full-text search:** `list_search_indexes`, `get_search_index_definition`, `run_search`, `upsert_search_index`, `drop_search_index`
 - **Vector search:** `run_vector_query`, `run_vector_search`
-- **Query performance:** `get_longest_running_queries`, `get_most_frequent_queries`, `get_queries_with_largest_response_sizes`, `get_queries_with_large_result_count`, `get_queries_using_primary_index`, `get_queries_not_using_covering_index`, `get_queries_not_selective`
+- **Query performance:** `get_longest_running_queries`, `get_most_frequent_queries`, `get_queries_with_largest_response_sizes`, `get_queries_with_large_result_count`, `get_queries_using_primary_index`, `get_queries_not_using_covering_index`, `get_queries_not_selective`, `get_query_stats_by_user`
 - **Query service health:** `get_cluster_query_vitals`, `get_active_queries`, `delete_active_query`
 
 **`operational-insights` server**

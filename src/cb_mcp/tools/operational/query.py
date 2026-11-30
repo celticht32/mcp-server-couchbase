@@ -458,6 +458,50 @@ def get_most_frequent_queries(ctx: Context, limit: int = 10) -> list[dict[str, A
     )
 
 
+def get_query_stats_by_user(ctx: Context, limit: int = 10) -> list[dict[str, Any]]:
+    """Get query load grouped by the user that ran it, from the system:completed_requests catalog.
+
+    Use this to answer "who is generating the query load?" - for example to find
+    the user or service account behind a burst of slow queries. Prefer it over
+    writing a raw system:completed_requests query via run_sql_plus_plus_query.
+
+    Args:
+        limit: Number of users to return (default: 10)
+
+    Returns:
+        List of users ordered by how many completed queries they ran. Each entry has
+        "users" (the user as the query service records it), "queries" (how many
+        completed requests are logged for them), and "avgServiceTime",
+        "maxServiceTime" and "totalServiceTime" as duration strings such as "1.2ms".
+        Completed requests that record no user are not counted. The catalog is a
+        bounded in-memory log, so the figures describe recent queries, not all
+        history.
+    """
+    query = """
+    SELECT users,
+        COUNT(1) AS queries,
+        DURATION_TO_STR(AVG(STR_TO_DURATION(serviceTime))) AS avgServiceTime,
+        DURATION_TO_STR(MAX(STR_TO_DURATION(serviceTime))) AS maxServiceTime,
+        DURATION_TO_STR(SUM(STR_TO_DURATION(serviceTime))) AS totalServiceTime
+    FROM system:completed_requests
+    WHERE users IS NOT MISSING
+        AND UPPER(statement) NOT LIKE '% SYSTEM:%'
+    GROUP BY users
+    ORDER BY COUNT(1) DESC
+    LIMIT $limit
+    """
+
+    return _run_query_tool_with_empty_message(
+        ctx,
+        query,
+        limit=limit,
+        empty_message=(
+            "No completed queries that record a user were found in "
+            "system:completed_requests."
+        ),
+    )
+
+
 def get_queries_with_largest_response_sizes(
     ctx: Context, limit: int = 10
 ) -> list[dict[str, Any]]:

@@ -67,6 +67,7 @@ from .query import (
     get_queries_using_primary_index,
     get_queries_with_large_result_count,
     get_queries_with_largest_response_sizes,
+    get_query_stats_by_user,
     get_schema_for_collection,
     run_sql_plus_plus_query,
 )
@@ -158,6 +159,7 @@ TOOL_SET = ToolSet(
         get_queries_with_largest_response_sizes,
         get_longest_running_queries,
         get_most_frequent_queries,
+        get_query_stats_by_user,
         # Reference data tools
         discover_tool_input_values,
     ),
@@ -236,6 +238,7 @@ TOOL_ANNOTATIONS: dict[str, ToolAnnotations] = {
     "get_queries_using_primary_index": ToolAnnotations(readOnlyHint=True),
     "get_queries_not_using_covering_index": ToolAnnotations(readOnlyHint=True),
     "get_queries_not_selective": ToolAnnotations(readOnlyHint=True),
+    "get_query_stats_by_user": ToolAnnotations(readOnlyHint=True),
     # Reference data tools (read-only, no cluster access at all)
     "discover_tool_input_values": ToolAnnotations(readOnlyHint=True),
     # KV write tools

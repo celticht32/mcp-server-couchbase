@@ -139,6 +139,7 @@ TOOL_CLASSIFICATION: dict[str, dict[str, tuple[str, str]]] = {
         "get_queries_using_primary_index": ("performance", "read"),
         "get_queries_not_using_covering_index": ("performance", "read"),
         "get_queries_not_selective": ("performance", "read"),
+        "get_query_stats_by_user": ("performance", "read"),
         # The N1QL Admin REST API's active-request surface. Booked as
         # performance rather than query: `query read` means "a caller ran a
         # statement", and a reviewer reconstructing what was executed must not

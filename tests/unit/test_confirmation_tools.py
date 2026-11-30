@@ -67,6 +67,7 @@ class TestToolAnnotations:
             "get_queries_using_primary_index",
             "get_queries_not_using_covering_index",
             "get_queries_not_selective",
+            "get_query_stats_by_user",
         ]
         for tool_name in read_only_tool_names:
             assert tool_name in TOOL_ANNOTATIONS, (

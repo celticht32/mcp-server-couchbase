@@ -41,7 +41,7 @@ WRITE_TOOL_NAMES = {
     "drop_search_index",
 }
 
-# Read-only tool names that should always be available (36 tools)
+# Read-only tool names that should always be available (37 tools)
 READ_ONLY_TOOL_NAMES = {
     # Server/Cluster management tools (15)
     "get_buckets_in_cluster",
@@ -77,8 +77,9 @@ READ_ONLY_TOOL_NAMES = {
     # Vector search tools (2)
     "run_vector_query",
     "run_vector_search",
-    # Query performance analysis tools (7)
+    # Query performance analysis tools (8)
     "get_queries_not_selective",
+    "get_query_stats_by_user",
     "get_queries_not_using_covering_index",
     "get_queries_using_primary_index",
     "get_queries_with_large_result_count",
@@ -192,14 +193,14 @@ class TestToolCounts:
         """Verify correct number of tools in read-only mode."""
         tools = get_tools(read_only_mode=True)
         assert len(tools) == len(READ_ONLY_TOOLS)
-        assert len(tools) == 36  # Expected count of read-only tools
+        assert len(tools) == 37  # Expected count of read-only tools
 
     def test_all_tools_mode_tool_count(self):
         """Verify correct number of tools when all write tools are enabled."""
         tools = get_tools(read_only_mode=False)
         assert len(tools) == len(ALL_TOOLS)
-        # Expected total count (36 read-only + 16 write)
-        assert len(tools) == 52
+        # Expected total count (37 read-only + 16 write)
+        assert len(tools) == 53
 
     def test_write_tools_count(self):
         """Verify exactly 16 write tools exist."""
